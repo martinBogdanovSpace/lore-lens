@@ -4,7 +4,7 @@ import winreg
 from pathlib import Path
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NAME = "WordExplainer"
+NAME = "LoreLens"
 
 
 def _command() -> str:

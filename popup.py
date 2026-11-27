@@ -46,7 +46,7 @@ class ResultPopup:
         # header: title (drag to move) + close button
         header = tk.Frame(outer, bg=BG)
         header.pack(fill="x")
-        title = tk.Label(header, text=f"Word Explainer  ·  {app.config['active_profile']}",
+        title = tk.Label(header, text=f"Lore Lens  ·  {app.config['active_profile']}",
                          bg=BG, fg=MUTED, font=("Segoe UI", size - 2))
         title.pack(side="left")
         close = tk.Label(header, text="✕", bg=BG, fg=MUTED, font=("Segoe UI", size), cursor="hand2", padx=4)

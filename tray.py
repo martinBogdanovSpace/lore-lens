@@ -28,7 +28,7 @@ def make_icon(size: int = 64) -> Image.Image:
 class Tray:
     def __init__(self, app: "App"):
         self.app = app
-        self.icon = pystray.Icon("WordExplainer", make_icon(), "Word Explainer", menu=self._menu())
+        self.icon = pystray.Icon("LoreLens", make_icon(), "Lore Lens", menu=self._menu())
 
     def _menu(self) -> Menu:
         app = self.app
@@ -64,12 +64,12 @@ class Tray:
         def setup(icon):
             icon.visible = True
             if message:
-                icon.notify(message, "Word Explainer")
+                icon.notify(message, "Lore Lens")
         threading.Thread(target=self.icon.run, kwargs={"setup": setup}, daemon=True).start()
 
     def notify(self, message: str) -> None:
         try:
-            self.icon.notify(message, "Word Explainer")
+            self.icon.notify(message, "Lore Lens")
         except Exception:  # noqa: BLE001 - notifications are optional
             pass
 

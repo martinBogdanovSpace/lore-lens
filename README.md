@@ -1,10 +1,10 @@
-# Word Explainer
+# Lore Lens
 
-Press a hotkey, drag a box over any text on screen (including games), click a word, and get a
-Bulgarian explanation that understands the game's lore.
+Press a hotkey, drag a box over any text on screen (including games), click a word, and get an
+explanation in your language that understands the game's lore.
 
 ## First start
-1. Run `dist\WordExplainer.exe` (or `.venv\Scripts\pythonw.exe main.py` from source).
+1. Run `dist\LoreLens.exe` (or `.venv\Scripts\pythonw.exe main.py` from source).
 2. Settings opens automatically. Paste your free Gemini API key (link: "Get a free key").
    Don't link a billing account to the Google project if you want to stay free.
 3. Click **Show available models** and put the ones you want in the Models box,
@@ -59,10 +59,10 @@ Settings → Languages:
 | `settings.py` / `settings_window.py` | `config.json` and the Settings window |
 | `tray.py` / `autostart.py` | Tray icon and menu, "Start with Windows" |
 | `test_pipeline.py` | Console test without UI |
-| `build.bat` | Builds `dist\WordExplainer.exe` |
+| `build.bat` | Builds `dist\LoreLens.exe` |
 
 The packaged app keeps `config.json`, `cache.json`, `quota_state.json` and `app.log` next to the .exe.
 If something goes wrong, check `app.log`.
 
 ## Rebuilding the .exe
-Run `build.bat`. Run `dist\WordExplainer.exe --selftest` to check the build (result in `dist\app.log`).
+Run `build.bat`. Run `dist\LoreLens.exe --selftest` to check the build (result in `dist\app.log`).

@@ -1,4 +1,4 @@
-"""Word Explainer: press the hotkey, drag over text, click a word, get a Bulgarian explanation."""
+"""Lore Lens: press the hotkey, drag over text, click a word, get an explanation in your language."""
 import ctypes
 import logging
 import queue
@@ -13,7 +13,7 @@ from hotkey import HotkeyListener
 from i18n import t
 from settings import APP_DIR, load_config, save_config
 
-log = logging.getLogger("word_explainer")
+log = logging.getLogger("lore_lens")
 
 
 class App:
@@ -139,8 +139,8 @@ class App:
 
 
 def _single_instance() -> bool:
-    """False if Word Explainer is already running."""
-    ctypes.windll.kernel32.CreateMutexW(None, False, "WordExplainer_SingleInstance")
+    """False if Lore Lens is already running."""
+    ctypes.windll.kernel32.CreateMutexW(None, False, "LoreLens_SingleInstance")
     return ctypes.windll.kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS
 
 
@@ -169,7 +169,7 @@ def main() -> int:
             return 1
     if not _single_instance():
         i18n.set_language(load_config())
-        ctypes.windll.user32.MessageBoxW(None, t("already_running"), "Word Explainer", 0x40)
+        ctypes.windll.user32.MessageBoxW(None, t("already_running"), "Lore Lens", 0x40)
         return 0
     log.info("starting")
     App().run()
