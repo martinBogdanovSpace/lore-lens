@@ -53,23 +53,11 @@ class Tray:
         return Menu(
             Item(lambda item: f"{t('explain_text')}  ({app.config['hotkey']})",
                  lambda icon, item: app.run_in_ui(app.start_capture), default=True),
-            Item(lambda item: t("game_profile"), Menu(self._profile_items)),
             Item(lambda item: t("settings"), lambda icon, item: app.run_in_ui(app.open_settings)),
             Item(lambda item: t("autostart"), self._toggle_autostart, checked=lambda item: autostart.is_enabled()),
             Menu.SEPARATOR,
             Item(lambda item: t("quit"), lambda icon, item: app.run_in_ui(app.quit)),
         )
-
-    def _profile_items(self):
-        # pystray only accepts callbacks with 0-2 parameters, so bind the name via a factory
-        def choose(name):
-            return lambda icon, item: self.app.run_in_ui(self.app.set_profile, name)
-
-        def is_active(name):
-            return lambda item: self.app.config["active_profile"] == name
-
-        for name in self.app.config["profiles"]:
-            yield Item(name, choose(name), checked=is_active(name), radio=True)
 
     def _toggle_autostart(self, icon, item) -> None:
         try:

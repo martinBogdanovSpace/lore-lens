@@ -1,21 +1,35 @@
-"""Decides where an explanation comes from: cache -> AI models in order -> basic mode."""
-import datetime as dt
+"""Looks up a word: cache -> dictionary -> translation of word, definition and sentence."""
 import logging
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
 from typing import Callable
 
+import requests
+
 from cache import Cache
-from explain import Explainer, ExplainError, Explanation
-from fallback import basic_explain
+from dictionary import DictionaryUnavailable, lookup
 from i18n import t
 from languages import ocr_tag_to_translate_code, translate_code
-from ocr import language_name
-from quota import QuotaTracker
-from settings import APP_DIR, get_api_key, get_game_context
+from settings import APP_DIR
+from translate import translate, translate_lines
 
 log = logging.getLogger(__name__)
-SERVER_ERROR_COOLDOWN = 30  # seconds to skip a model that is overloaded (5xx)
-MISSING_MODEL_COOLDOWN = 6 * 3600  # model name doesn't exist (404)
+
+
+@dataclass
+class Result:
+    word: str
+    translation: str = ""  # the word in the explanation language
+    part_of_speech: str = ""
+    meaning: str = ""  # definition, translated
+    meaning_original: str = ""  # definition as the dictionary wrote it
+    example: str = ""
+    synonyms: list[str] = field(default_factory=list)
+    found: bool = False  # False = not in the dictionary (names, game terms…)
+    source: str = ""  # which dictionary
+    sentence_translation: str = ""
+    from_cache: bool = False
 
 
 class ExplainService:
@@ -23,80 +37,61 @@ class ExplainService:
         self.get_config = get_config
         self.run_in_ui = run_in_ui
         self.cache = Cache(APP_DIR / "cache.json")
-        self.quota = QuotaTracker(APP_DIR / "quota_state.json")
-        self._explainer: Explainer | None = None
-        self._explainer_key: tuple | None = None
+        self._sentences: dict[str, str] = {}  # sentence translations, this session only
+        self._pool = ThreadPoolExecutor(max_workers=4)
 
-    def explain_async(self, word: str, sentence: str, callback: Callable, refresh: bool = False) -> None:
-        """Runs in a background thread; callback(explanation, error_message) runs on the UI thread."""
+    def explain_async(self, word: str, sentence: str, callback: Callable) -> None:
+        """Runs in a background thread; callback(result, error_message) runs on the UI thread."""
         def work():
             try:
-                result, error = self.explain(word, sentence, refresh), None
+                result, error = self.explain(word, sentence), None
             except Exception as e:  # noqa: BLE001 - show any failure in the popup
-                log.exception("explain failed")
-                result, error = None, str(e)
+                log.exception("lookup failed")
+                result, error = None, self._error_text(e)
             self.run_in_ui(callback, result, error)
         threading.Thread(target=work, daemon=True).start()
 
-    def _get_explainer(self, api_key: str, language: str, source: str) -> Explainer:
-        if self._explainer_key != (api_key, language, source):
-            self._explainer = Explainer(api_key, language, source)
-            self._explainer_key = (api_key, language, source)
-        return self._explainer
+    @staticmethod
+    def _error_text(e: Exception) -> str:
+        if isinstance(e, (DictionaryUnavailable, requests.ConnectionError, requests.Timeout)):
+            return t("offline")
+        return t("lookup_failed", error=e)
 
-    def explain(self, word: str, sentence: str, refresh: bool = False) -> Explanation:
+    def explain(self, word: str, sentence: str) -> Result:
         config = self.get_config()
-        language = config["explanation_language"]
-        source_tag = config.get("source_language", "en-US")
-        key = Cache.key(config["active_profile"], f"{source_tag}>{language}", word)
-        if not refresh and (hit := self.cache.get(key)):
-            fields = {k: v for k, v in hit.items() if k != "model"}
-            return Explanation(**fields, source="cache", note=t("saved_answer", model=hit.get("model", "AI")))
+        target = translate_code(config["explanation_language"])
+        source = ocr_tag_to_translate_code(config.get("source_language", "en-US"))
+        same_language = target.split("-")[0] == source.split("-")[0]
+        key = Cache.key(source, target, word)
 
-        models: list[str] = config["models"]
-        reason = ""
-        try:
-            explainer = self._get_explainer(get_api_key(config), language, language_name(source_tag))
-        except RuntimeError:
-            explainer, reason = None, t("no_key")
+        # The sentence translation doesn't depend on the dictionary, so start it right away in parallel.
+        need_sentence = (not same_language and sentence and sentence.strip().lower() != word.strip().lower()
+                         and sentence not in self._sentences)
+        sentence_job = self._pool.submit(translate, sentence, target, source) if need_sentence else None
 
-        if explainer:
-            context = get_game_context(config)
-            last_error = None
-            for model in models:
-                if self.quota.is_blocked(model):
-                    continue
-                try:
-                    result = explainer.explain(word, sentence, context, model)
-                except ExplainError as e:
-                    last_error = e
-                    log.warning("%s failed (%s): %s", model, e.status, e)
-                    if e.is_quota:
-                        self.quota.block(model, daily=e.is_daily, seconds=e.retry_after)
-                    elif e.status in (401, 403) or (e.status == 400 and "api key" in str(e).lower()):
-                        raise ExplainError(t("key_rejected"), e.status) from e
-                    elif e.status == 404:
-                        self.quota.block(model, seconds=MISSING_MODEL_COOLDOWN)
-                    elif e.status and e.status >= 500:
-                        self.quota.block(model, seconds=SERVER_ERROR_COOLDOWN)
-                    continue
-                except Exception as e:  # noqa: BLE001 - network problems
-                    log.warning("network error with %s: %s", model, e)
-                    reason = t("unreachable")
-                    break
-                self.cache.put(key, result.as_cache_entry())
-                return result
+        hit = self.cache.get(key)
+        if hit:
+            result = Result(**hit, from_cache=True)
+        else:
+            entry = lookup(word, source.split("-")[0])
+            result = Result(word=word)
+            if entry:
+                result = Result(word=entry.word, part_of_speech=entry.part_of_speech,
+                                meaning_original=entry.definition, example=entry.example,
+                                synonyms=entry.synonyms, found=True, source=entry.source)
+            if same_language:
+                result.meaning = result.meaning_original
             else:
-                until = self.quota.earliest_unblock(models)
-                if until:
-                    reason = t("limits_reached", time=dt.datetime.fromtimestamp(until).strftime("%H:%M"))
-                elif last_error:
-                    reason = t("ai_error", error=last_error)
-                else:
-                    reason = t("no_models")
+                texts = [result.word] + ([result.meaning_original] if result.found else [])
+                translated = translate_lines(texts, target, source)
+                result.translation = translated[0]
+                if result.found:
+                    result.meaning = translated[1]
+            self.cache.put(key, {k: v for k, v in asdict(result).items()
+                                 if k not in ("sentence_translation", "from_cache")})
 
-        try:
-            return basic_explain(word, sentence, translate_code(language),
-                                 ocr_tag_to_translate_code(source_tag), note=reason)
-        except Exception as e:  # noqa: BLE001
-            raise ExplainError(t("basic_failed", reason=reason[:1].upper() + reason[1:], error=e)) from e
+        if sentence_job:
+            self._sentences[sentence] = sentence_job.result()
+        if not same_language and sentence in self._sentences:
+            result.sentence_translation = self._sentences[sentence]
+        return result

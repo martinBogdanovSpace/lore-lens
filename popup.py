@@ -3,12 +3,14 @@ import math
 import string
 import tkinter as tk
 import tkinter.font as tkfont
+import webbrowser
 from typing import TYPE_CHECKING
+from urllib.parse import quote_plus
 
 from capture import work_area_at
-from explain import Explanation
 from i18n import t
 from ocr import OcrResult
+from service import Result
 
 if TYPE_CHECKING:
     from main import App
@@ -33,7 +35,7 @@ class ResultPopup:
         self.anchor: int | None = None
         self.selection: tuple[int, int] | None = None
         self.request_id = 0
-        self.current: Explanation | None = None
+        self.current: Result | None = None
         self.closed = False
 
         self.win = tk.Toplevel(app.root)
@@ -46,8 +48,7 @@ class ResultPopup:
         # header: title (drag to move) + close button
         header = tk.Frame(outer, bg=BG)
         header.pack(fill="x")
-        title = tk.Label(header, text=f"Lore Lens  ·  {app.config['active_profile']}",
-                         bg=BG, fg=MUTED, font=("Segoe UI", size - 2))
+        title = tk.Label(header, text="Lore Lens", bg=BG, fg=MUTED, font=("Segoe UI", size - 2))
         title.pack(side="left")
         close = tk.Label(header, text="✕", bg=BG, fg=MUTED, font=("Segoe UI", size), cursor="hand2", padx=4)
         close.pack(side="right")
@@ -88,6 +89,7 @@ class ResultPopup:
         self.body.tag_configure("label", font=(self.font[0], size - 1, "bold"), foreground=MUTED, spacing1=8)
         self.body.tag_configure("italic", font=(self.font[0], size, "italic"))
         self.body.tag_configure("muted", foreground=MUTED)
+        self.body.tag_configure("original", foreground=MUTED, font=(self.font[0], size - 1, "italic"))
         self.body.tag_configure("error", foreground="#ff8a7a")
 
         # footer: status + buttons
@@ -95,7 +97,7 @@ class ResultPopup:
         footer.pack(fill="x", side="bottom", pady=(6, 0))
         self.status = tk.Label(footer, text="", bg=BG, fg=MUTED, font=("Segoe UI", size - 2), anchor="w")
         self.status.pack(side="left", fill="x", expand=True)
-        self.refresh_btn = self._button(footer, t("ask_again"), self._refresh)
+        self.search_btn = self._button(footer, t("search_online"), self._search)
         self.copy_btn = self._button(footer, t("copy"), self._copy)
 
         self.win.bind("<Escape>", lambda e: self.close())
@@ -193,19 +195,22 @@ class ResultPopup:
         parts = [clean_word(t) for t in self.tokens[a:b + 1]]
         return " ".join(p for p in parts if p) or self.tokens[a]
 
-    def _ask(self, refresh: bool = False) -> None:
+    def _ask(self) -> None:
         if not self.selection:
             return
         self.request_id += 1
         request = self.request_id
         phrase = self._phrase()
-        self._show_text([(phrase, "head"), ("\n", ""), (t("thinking"), "muted")])
+        self._show_text([(phrase, "head"), ("\n", ""), (t("looking_up"), "muted")])
         self.status.configure(text="")
         self.app.service.explain_async(phrase, self.sentence,
-                                       lambda result, error: self._show_result(request, result, error), refresh)
+                                       lambda result, error: self._show_result(request, result, error))
 
-    def _refresh(self) -> None:
-        self._ask(refresh=True)
+    def _search(self) -> None:
+        """Web search for the selected word (useful for names and game terms)."""
+        phrase = self._phrase() if self.selection else self.sentence
+        if phrase:
+            webbrowser.open(f"https://www.google.com/search?q={quote_plus(phrase + ' meaning')}")
 
     # ---------- showing results ----------
     def _show_text(self, parts: list[tuple[str, str]]) -> None:
@@ -216,7 +221,7 @@ class ResultPopup:
         self.body.configure(state="disabled")
         self._fit_body()
 
-    def _show_result(self, request: int, result: Explanation | None, error: str | None) -> None:
+    def _show_result(self, request: int, result: Result | None, error: str | None) -> None:
         if self.closed or request != self.request_id:
             return  # popup closed, or a newer word was clicked meanwhile
         if error:
@@ -227,31 +232,38 @@ class ResultPopup:
         parts = [(result.word or self._phrase(), "head")]
         if result.translation:
             parts += [("  —  ", "muted"), (result.translation, "trans")]
-        if result.meaning:
+        if result.part_of_speech:
+            parts += [(f"  ({result.part_of_speech})", "muted")]
+        if result.found:
             parts += [(f"\n{t('meaning')}\n", "label"), (result.meaning, "")]
-        if result.lore:
-            parts += [(f"\n{t('in_game')}\n", "label"), (result.lore, "")]
-        if result.example:
-            parts += [(f"\n{t('example')}\n", "label"), (result.example, "italic")]
-        self._show_text(parts)
-        if result.source == "basic":
-            status = t("basic_mode") + (f": {result.note}" if result.note else "")
-        elif result.source == "cache":
-            status = result.note or t("saved_answer", model="AI")
+            if result.meaning_original and result.meaning_original != result.meaning:
+                parts += [("\n" + result.meaning_original, "original")]
+            if result.example:
+                parts += [(f"\n{t('example')}\n", "label"), (result.example, "italic")]
+            if result.synonyms:
+                parts += [(f"\n{t('synonyms')}\n", "label"), (", ".join(result.synonyms), "")]
         else:
-            status = t("via", model=result.source)
-        self.status.configure(text=status)
+            parts += [("\n" + t("not_found"), "muted")]
+        if result.sentence_translation:
+            parts += [(f"\n{t('sentence')}\n", "label"), (result.sentence_translation, "")]
+        self._show_text(parts)
+        status = [t("source", name=result.source)] if result.source else []
+        if result.from_cache:
+            status.append(t("from_cache"))
+        self.status.configure(text="  ·  ".join(status))
         self._place(keep_position=True)
 
     def _copy(self) -> None:
         r = self.current
         if not r:
             return
-        text = f"{r.word} — {r.translation}\n\n{r.meaning}"
-        if r.lore:
-            text += f"\n\n{t('in_game')}: {r.lore}"
-        if r.example:
-            text += f"\n\n{t('example')}: {r.example}"
+        text = f"{r.word} — {r.translation}" if r.translation else r.word
+        if r.found:
+            text += f"\n\n{r.meaning}"
+            if r.example:
+                text += f"\n\n{t('example')}: {r.example}"
+        if r.sentence_translation:
+            text += f"\n\n{t('sentence')}: {r.sentence_translation}"
         self.win.clipboard_clear()
         self.win.clipboard_append(text)
         self.copy_btn.configure(text=t("copied"))

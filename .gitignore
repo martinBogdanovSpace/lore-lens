@@ -13,7 +13,7 @@ icon.ico
 config.json
 cache.json
 quota_state.json
-app.log
+*.log
 *.tmp
 .env
 .env.*

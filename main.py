@@ -42,8 +42,6 @@ class App:
         hotkey_name = self.config["hotkey"].upper()
         self.tray.start(t("running", hotkey=hotkey_name) if hotkey_ok else t("hotkey_taken", hotkey=hotkey_name))
         self.root.after(30, self._poll)
-        if not self.config.get("api_key"):
-            self.root.after(500, self.open_settings)
 
     # ---------- threading ----------
     def run_in_ui(self, fn, *args) -> None:
@@ -124,11 +122,6 @@ class App:
                 self.tray.notify(t("hotkey_taken", hotkey=new_config["hotkey"].upper()))
         self.tray.refresh()
 
-    def set_profile(self, name: str) -> None:
-        self.config["active_profile"] = name
-        save_config(self.config)
-        self.tray.refresh()
-
     def quit(self) -> None:
         self.hotkey.stop()
         self.tray.stop()
@@ -147,7 +140,7 @@ def _single_instance() -> bool:
 def self_test() -> int:
     """Loads every module and runs OCR once; result goes to app.log. Used to check the .exe build."""
     from PIL import Image, ImageDraw, ImageFont
-    import fallback, popup, selector, service, settings_window, tray  # noqa: F401
+    import dictionary, popup, selector, service, settings_window, translate, tray  # noqa: F401
     from ocr import recognize
     img = Image.new("RGB", (500, 60), (20, 20, 20))
     ImageDraw.Draw(img).text((10, 15), "The Warp is dangerous", fill=(230, 230, 230),

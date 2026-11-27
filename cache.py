@@ -1,4 +1,4 @@
-"""Saves explanations so a word looked up again is instant and uses no quota."""
+"""Saves lookups so a word looked up again is instant and works offline."""
 import json
 import threading
 from pathlib import Path
@@ -16,8 +16,8 @@ class Cache:
             self._data = {}
 
     @staticmethod
-    def key(profile: str, language: str, word: str) -> str:
-        return f"{profile}|{language}|{' '.join(word.lower().split())}"
+    def key(source: str, target: str, word: str) -> str:
+        return f"{source}>{target}|{' '.join(word.lower().split())}"
 
     def get(self, key: str) -> dict | None:
         return self._data.get(key)
