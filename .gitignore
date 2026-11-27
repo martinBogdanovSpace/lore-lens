@@ -1,0 +1,19 @@
+# Python / tools
+.venv/
+__pycache__/
+*.pyc
+
+# Build output (dist\ contains a config.json with the API key!)
+build/
+dist/
+*.spec
+icon.ico
+
+# Personal data and secrets (the app creates config.json with defaults on first run)
+config.json
+cache.json
+quota_state.json
+app.log
+*.tmp
+.env
+.env.*
