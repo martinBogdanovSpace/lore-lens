@@ -9,7 +9,7 @@ explanation in your language that understands the game's lore.
    Don't link a billing account to the Google project if you want to stay free.
 3. Click **Show available models** and put the ones you want in the Models box,
    best first. When one runs out of free quota, the next one is used.
-4. Save. The app now lives in the system tray (the gold **?** icon).
+4. Save. The app now lives in the system tray (the gold magnifying-glass icon).
 
 ## Using it
 | Action | How |

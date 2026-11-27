@@ -3,7 +3,7 @@ import threading
 from typing import TYPE_CHECKING
 
 import pystray
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from pystray import Menu, MenuItem as Item
 
 import autostart
@@ -13,16 +13,34 @@ if TYPE_CHECKING:
     from main import App
 
 
+GOLD, DARK = (227, 180, 83, 255), (29, 28, 33, 255)
+
+
 def make_icon(size: int = 64) -> Image.Image:
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    """Gold tile with a dark magnifying glass over lines of text.
+
+    Drawn at 1024px and scaled down, so edges stay smooth at every size.
+    """
+    s = 1024
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((2, 2, size - 2, size - 2), radius=size // 5, fill=(227, 180, 83, 255))
-    try:
-        font = ImageFont.truetype("georgiab.ttf", int(size * 0.62))
-    except OSError:
-        font = ImageFont.load_default()
-    d.text((size / 2, size / 2 + 2), "?", fill=(29, 28, 33, 255), font=font, anchor="mm")
-    return img
+    d.rounded_rectangle((16, 16, s - 16, s - 16), radius=200, fill=GOLD)
+
+    cx, cy, r = 430, 430, 250  # lens centre and radius
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=DARK)
+    for i, width in enumerate((300, 240, 280)):  # "text" inside the lens
+        y = cy - 100 + i * 100
+        d.rounded_rectangle((cx - width / 2, y - 22, cx + width / 2, y + 22), radius=22, fill=GOLD)
+
+    # handle at 45° down-right, then the lens rim on top
+    offset = 0.7071  # cos/sin of 45°
+    start, end, handle = r + 21, r + 330, 120
+    x0, y0, x1, y1 = cx + start * offset, cy + start * offset, cx + end * offset, cy + end * offset
+    d.line((x0, y0, x1, y1), fill=DARK, width=handle)
+    d.ellipse((x1 - handle / 2, y1 - handle / 2, x1 + handle / 2, y1 + handle / 2), fill=DARK)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=DARK, width=70)
+
+    return img.resize((size, size), Image.LANCZOS)
 
 
 class Tray:
