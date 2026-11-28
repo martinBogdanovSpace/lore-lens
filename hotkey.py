@@ -39,6 +39,33 @@ def parse_hotkey(text: str) -> tuple[int, int]:
     return flags, vk
 
 
+MODIFIER_VKS = {0x10, 0x11, 0x12, 0x5B, 0x5C, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5}  # shift/ctrl/alt/win keys
+
+
+def key_name(vk: int) -> str | None:
+    """Virtual key code -> the name parse_hotkey understands ('e', 'f5', 'space'); None if not usable."""
+    if 0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A:
+        return chr(vk).lower()
+    if 0x70 <= vk <= 0x87:
+        return f"f{vk - 0x6F}"
+    return next((name for name, code in SPECIAL_KEYS.items() if code == vk), None)
+
+
+def held_modifiers() -> list[str]:
+    """Modifier keys held right now, in hotkey order."""
+    down = lambda vk: user32.GetAsyncKeyState(vk) & 0x8000  # noqa: E731
+    mods = [("ctrl", 0x11), ("alt", 0x12), ("shift", 0x10)]
+    held = [name for name, vk in mods if down(vk)]
+    if down(0x5B) or down(0x5C):
+        held.append("win")
+    return held
+
+
+def pretty(hotkey: str) -> str:
+    """'ctrl+alt+e' -> 'Ctrl + Alt + E'."""
+    return " + ".join(p.upper() if len(p) == 1 else p.capitalize() for p in hotkey.split("+") if p)
+
+
 class HotkeyListener:
     def __init__(self, hotkey: str, callback: Callable[[], None]):
         self.hotkey = hotkey

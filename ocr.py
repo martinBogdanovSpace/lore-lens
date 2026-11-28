@@ -27,26 +27,13 @@ class OcrResult:
     words: list[OcrWord]
 
 
-def available_languages() -> list[tuple[str, str]]:
-    """(tag, display name) of every OCR language installed in Windows, e.g. ('en-US', 'English (United States)')."""
-    return [(lang.language_tag, lang.display_name) for lang in OcrEngine.available_recognizer_languages]
-
-
-def language_name(tag: str) -> str:
-    try:
-        return Language(tag).display_name
-    except Exception:  # noqa: BLE001
-        return tag
-
-
-def _make_engine(tag: str) -> OcrEngine:
-    lang = Language(tag)
-    if not OcrEngine.is_language_supported(lang):
-        raise RuntimeError(
-            f"Windows OCR for '{tag}' is not installed. Add the language in "
-            "Settings > Time & language > Language & region."
-        )
-    return OcrEngine.try_create_from_language(lang)
+def _make_engine() -> OcrEngine:
+    """English OCR: en-US if installed, otherwise another English variant (en-GB, en-AU…)."""
+    for lang in [Language("en-US"), *OcrEngine.available_recognizer_languages]:
+        if lang.language_tag.lower().startswith("en") and OcrEngine.is_language_supported(lang):
+            return OcrEngine.try_create_from_language(lang)
+    raise RuntimeError("English text recognition is not installed in Windows. Add English in "
+                       "Settings > Time & language > Language & region.")
 
 
 def _to_software_bitmap(img: Image.Image) -> SoftwareBitmap:
@@ -60,8 +47,8 @@ def _to_software_bitmap(img: Image.Image) -> SoftwareBitmap:
     )
 
 
-async def _recognize_async(img: Image.Image, upscale: float, tag: str) -> OcrResult:
-    engine = _make_engine(tag)
+async def _recognize_async(img: Image.Image, upscale: float) -> OcrResult:
+    engine = _make_engine()
     prepared, scale = prepare_for_ocr(img, upscale, OcrEngine.max_image_dimension)
     result = await engine.recognize_async(_to_software_bitmap(prepared))
 
@@ -75,5 +62,5 @@ async def _recognize_async(img: Image.Image, upscale: float, tag: str) -> OcrRes
     return OcrResult("\n".join(lines), words)
 
 
-def recognize(img: Image.Image, upscale: float = 2, language: str = "en-US") -> OcrResult:
-    return asyncio.run(_recognize_async(img, upscale, language))
+def recognize(img: Image.Image, upscale: float = 2) -> OcrResult:
+    return asyncio.run(_recognize_async(img, upscale))

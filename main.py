@@ -7,7 +7,6 @@ import tkinter as tk
 
 from PIL import ImageTk
 
-import i18n
 from capture import enable_dpi_awareness
 from hotkey import HotkeyListener
 from i18n import t
@@ -20,7 +19,6 @@ class App:
     def __init__(self):
         enable_dpi_awareness()
         self.config = load_config()
-        i18n.set_language(self.config)
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.report_callback_exception = self._tk_error
@@ -93,8 +91,7 @@ class App:
         from ocr import recognize
         from popup import ResultPopup
         try:
-            result = recognize(image, self.config.get("ocr", {}).get("upscale", 2),
-                               self.config.get("source_language", "en-US"))
+            result = recognize(image, self.config.get("ocr", {}).get("upscale", 2))
         except Exception as e:  # noqa: BLE001
             log.exception("OCR failed")
             self.tray.notify(t("ocr_failed", error=e))
@@ -114,13 +111,20 @@ class App:
         hotkey_changed = new_config["hotkey"] != self.config["hotkey"]
         self.config = new_config
         save_config(new_config)
-        i18n.set_language(new_config)
         if hotkey_changed:
             self.hotkey.stop()
             self.hotkey = HotkeyListener(new_config["hotkey"], lambda: self.run_in_ui(self.start_capture))
             if not self._start_hotkey():
                 self.tray.notify(t("hotkey_taken", hotkey=new_config["hotkey"].upper()))
         self.tray.refresh()
+
+    def pause_hotkey(self) -> None:
+        """Used while Settings records a new hotkey."""
+        self.hotkey.stop()
+
+    def resume_hotkey(self) -> None:
+        if not (self.hotkey._thread and self.hotkey._thread.is_alive()):
+            self._start_hotkey()
 
     def quit(self) -> None:
         self.hotkey.stop()
@@ -161,7 +165,6 @@ def main() -> int:
             log.exception("selftest failed")
             return 1
     if not _single_instance():
-        i18n.set_language(load_config())
         ctypes.windll.user32.MessageBoxW(None, t("already_running"), "Lore Lens", 0x40)
         return 0
     log.info("starting")

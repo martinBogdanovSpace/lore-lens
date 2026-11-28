@@ -35,7 +35,7 @@ def main() -> int:
         else:
             enable_dpi_awareness()
             img = grab_region(*args.region)
-        result = recognize(img, config["ocr"]["upscale"], config["source_language"])
+        result = recognize(img, config["ocr"]["upscale"])
         print("--- OCR ---\n" + (result.text or "(no text found)"))
         sentence = " ".join(result.text.split())
 

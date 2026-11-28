@@ -14,10 +14,3 @@ def translate_code(language_name: str) -> str:
     """Google Translate code for an explanation language name ('Bulgarian' -> 'bg')."""
     return EXPLANATION_LANGUAGES.get(language_name, "en")
 
-
-def ocr_tag_to_translate_code(tag: str) -> str:
-    """Windows OCR language tag -> Google Translate code ('en-US' -> 'en', 'zh-Hans-CN' -> 'zh-CN')."""
-    tag = tag.lower()
-    if tag.startswith("zh"):
-        return "zh-TW" if ("hant" in tag or tag.endswith("-tw") or tag.endswith("-hk")) else "zh-CN"
-    return tag.split("-")[0]

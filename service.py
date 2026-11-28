@@ -10,7 +10,7 @@ import requests
 from cache import Cache
 from dictionary import DictionaryUnavailable, lookup
 from i18n import t
-from languages import ocr_tag_to_translate_code, translate_code
+from languages import translate_code
 from settings import APP_DIR
 from translate import translate, translate_lines
 
@@ -60,7 +60,7 @@ class ExplainService:
     def explain(self, word: str, sentence: str) -> Result:
         config = self.get_config()
         target = translate_code(config["explanation_language"])
-        source = ocr_tag_to_translate_code(config.get("source_language", "en-US"))
+        source = "en"  # text on screen is English
         same_language = target.split("-")[0] == source.split("-")[0]
         key = Cache.key(source, target, word)
 

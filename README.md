@@ -8,7 +8,7 @@ meaning and translation in your language. No account, no API key.
 2. Run it. Windows may say **"Windows protected your PC"** because the app isn't signed with a paid
    certificate: click **More info → Run anyway**. You only need to do this once.
 3. The app lives in the system tray (the gold magnifying-glass icon). Right-click it → **Settings…**
-   to choose the languages. It starts in your Windows language.
+   to choose the language for explanations (it starts in your Windows language) or change the hotkey.
 
 Put the exe in its own folder (e.g. `Documents\LoreLens`): it keeps its settings next to itself. If that folder
 can't be written (e.g. Program Files), settings go to `%LOCALAPPDATA%\LoreLens` instead.
@@ -51,14 +51,15 @@ looked up again is instant.
 Google's endpoint is unofficial and rate-limits heavy use. If that happens, Lore Lens uses MyMemory for
 10 minutes. MyMemory translates sentences well but single words less reliably.
 
-## Languages
-Settings → Languages:
-- **Text on screen:** any OCR language installed in Windows (add more in Windows Settings › Time & language ›
-  Language & region). Works both ways, e.g. Bulgarian text explained in English.
-- **Explain in:** 30 languages (list in `languages.py`).
-- **Interface:** English and Bulgarian. "Automatic" follows the explanation language.
-  To add a language, copy the `"en"` block in `i18n.py`, translate it, and add it to `UI_LANGUAGE_NAMES`.
-  Missing lines fall back to English.
+## Settings
+- **Explain in:** the language you get translations in, 30 languages (list in `languages.py`).
+  Choose English to get plain English definitions.
+- **Hotkey:** click the box and press the new combination (it needs Ctrl, Alt or Shift).
+- **Popup font size.**
+
+Lore Lens reads English text on screen and its interface is in English. It uses Windows' English text
+recognition, which comes with English; if it's missing, add English in Windows Settings › Time & language ›
+Language & region.
 
 ## Files
 | File | Job |
@@ -74,7 +75,7 @@ Settings → Languages:
 | `translate.py` | Google Translate / MyMemory, with rate-limit handling |
 | `cache.py` | Saved lookups (`cache.json`) |
 | `settings.py` / `settings_window.py` | `config.json` and the Settings window |
-| `i18n.py` / `languages.py` | Interface text and language lists |
+| `i18n.py` / `languages.py` | Interface text and the explanation languages |
 | `tray.py` / `autostart.py` | Tray icon and menu, "Start with Windows" |
 | `test_pipeline.py` | Console test without UI |
 | `build.bat` | Builds `dist\LoreLens.exe` |

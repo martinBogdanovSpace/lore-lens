@@ -55,14 +55,13 @@ def _windows_language() -> str:
 
 DEFAULT_CONFIG = {
     "explanation_language": _windows_language(),
-    "source_language": "en-US",  # Windows OCR language tag of the text on screen
-    "ui_language": "auto",  # "auto" = same as explanation language when translated
     "hotkey": "ctrl+alt+e",
     "font_size": 11,
     "ocr": {"upscale": 2},
 }
-# Settings from the old AI version; removed on load (this also deletes the old API key).
-OBSOLETE_KEYS = ("api_key", "models", "active_profile", "profiles", "fallback_language_code")
+# Settings from older versions; removed on load (this also deletes the old AI version's API key).
+OBSOLETE_KEYS = ("api_key", "models", "active_profile", "profiles", "fallback_language_code",
+                 "source_language", "ui_language")
 
 
 def load_config() -> dict:
