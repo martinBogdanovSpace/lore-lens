@@ -38,10 +38,14 @@ class RegionSelector:
         self.bright_id = self.canvas.create_image(0, 0, anchor="nw")
         self.rect_id = self.canvas.create_rectangle(0, 0, 0, 0, outline="#f0c35a", width=2, state="hidden")
 
+        # Hint text that follows the cursor (dark copy underneath so it stays readable on bright text).
+        font = ("Segoe UI", 11, "bold")
+        self.hint_shadow = self.canvas.create_text(0, 0, fill="black", font=font, text=t("selector_hint"))
+        self.hint = self.canvas.create_text(0, 0, fill="white", font=font, text=t("selector_hint"))
         px, py = self.win.winfo_pointerxy()
-        self.canvas.create_text(px - self.left, py - self.top - 28, fill="white", font=("Segoe UI", 11, "bold"),
-                                text=t("selector_hint"))
+        self._move_hint(px - self.left, py - self.top)
 
+        self.canvas.bind("<Motion>", lambda e: self._move_hint(e.x, e.y))
         self.canvas.bind("<ButtonPress-1>", self._press)
         self.canvas.bind("<B1-Motion>", self._drag)
         self.canvas.bind("<ButtonRelease-1>", self._release)
@@ -60,6 +64,17 @@ class RegionSelector:
         except (AttributeError, OSError):
             pass
 
+    def _move_hint(self, x: int, y: int) -> None:
+        """Keeps the hint just above the cursor, below it near the top edge, and inside the screen."""
+        x0, y0, x1, y1 = self.canvas.bbox(self.hint)
+        half_w, half_h = (x1 - x0) / 2, (y1 - y0) / 2
+        hx = min(max(x, half_w + 4), self.shot.width - half_w - 4)
+        hy = y - 28 if y - 28 - half_h > 0 else y + 34
+        self.canvas.coords(self.hint_shadow, hx + 1, hy + 1)
+        self.canvas.coords(self.hint, hx, hy)
+        self.canvas.tag_raise(self.hint_shadow)
+        self.canvas.tag_raise(self.hint)
+
     def _box(self, x: int, y: int) -> tuple[int, int, int, int]:
         x0, y0 = self.start
         x = min(max(x, 0), self.shot.width)
@@ -71,6 +86,7 @@ class RegionSelector:
         self.canvas.itemconfigure(self.rect_id, state="normal")
 
     def _drag(self, e: tk.Event) -> None:
+        self._move_hint(e.x, e.y)
         if not self.start:
             return
         box = self._box(e.x, e.y)
