@@ -3,10 +3,18 @@
 Press a hotkey, drag a box over any text on screen (including games), click a word, and get its
 meaning and translation in your language. No account, no API key.
 
-## First start
-1. Run `dist\LoreLens.exe` (or `.venv\Scripts\pythonw.exe main.py` from source).
-2. The app lives in the system tray (the gold magnifying-glass icon). Right-click it → **Settings…**
-   to choose the languages.
+## Download
+1. Open [**Releases**](../../releases/latest) and download `LoreLens.exe`. Windows 10 or 11, nothing to install.
+2. Run it. Windows may say **"Windows protected your PC"** because the app isn't signed with a paid
+   certificate: click **More info → Run anyway**. You only need to do this once.
+3. The app lives in the system tray (the gold magnifying-glass icon). Right-click it → **Settings…**
+   to choose the languages. It starts in your Windows language.
+
+Put the exe in its own folder (e.g. `Documents\LoreLens`): it keeps its settings next to itself. If that folder
+can't be written (e.g. Program Files), settings go to `%LOCALAPPDATA%\LoreLens` instead.
+To check the download, compare its SHA256 (`Get-FileHash LoreLens.exe`) with `LoreLens.exe.sha256` on the release.
+
+From source: `.venv\Scripts\pythonw.exe main.py` (see *Rebuilding* below).
 
 ## Using it
 | Action | How |
@@ -36,8 +44,9 @@ translation, plus the **Search online** button.
 | Translation | Google Translate's public endpoint, then [MyMemory](https://mymemory.translated.net) |
 | Text recognition | Windows' built-in OCR, on your PC |
 
-Only the selected word and its sentence are sent to these services. Lookups are saved in `cache.json`,
-so a word looked up again is instant.
+**Privacy:** screenshots never leave your PC; text recognition runs locally. Only the word you click and its
+sentence are sent to the services above. No account, no tracking. Lookups are saved in `cache.json`, so a word
+looked up again is instant.
 
 Google's endpoint is unofficial and rate-limits heavy use. If that happens, Lore Lens uses MyMemory for
 10 minutes. MyMemory translates sentences well but single words less reliably.
@@ -74,4 +83,14 @@ The packaged app keeps `config.json`, `cache.json` and `app.log` next to the .ex
 If something goes wrong, check `app.log`.
 
 ## Rebuilding the .exe
+Setup once: `py -3.12 -m venv .venv` then `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+
 Run `build.bat`. Run `dist\LoreLens.exe --selftest` to check the build (result in `dist\app.log`).
+
+## Publishing a release
+Push a version tag and GitHub builds the exe and publishes it under Releases:
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+The **Actions** tab → *Build and release* → **Run workflow** builds a test exe without publishing it.

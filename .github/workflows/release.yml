@@ -1,0 +1,54 @@
+# Builds LoreLens.exe on GitHub's Windows machines.
+# Push a version tag (git tag v1.0.0 && git push origin v1.0.0) to publish a Release with the exe.
+# "Run workflow" on the Actions tab builds it without publishing (download it from the run's artifacts).
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install --upgrade pip
+          .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+      - name: Build exe
+        shell: cmd
+        run: build.bat
+
+      - name: Checksum
+        run: |
+          $hash = (Get-FileHash dist\LoreLens.exe -Algorithm SHA256).Hash
+          "$hash  LoreLens.exe" | Out-File dist\LoreLens.exe.sha256 -Encoding ascii
+          Write-Output "SHA256: $hash"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LoreLens
+          path: |
+            dist/LoreLens.exe
+            dist/LoreLens.exe.sha256
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/LoreLens.exe
+            dist/LoreLens.exe.sha256
+          generate_release_notes: true

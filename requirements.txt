@@ -1,14 +1,14 @@
-mss
-pillow
-pystray
-requests
-tzdata
-winrt-runtime
-winrt-Windows.Foundation
-winrt-Windows.Foundation.Collections
-winrt-Windows.Globalization
-winrt-Windows.Graphics.Imaging
-winrt-Windows.Media.Ocr
-winrt-Windows.Storage.Streams
+mss==10.2.0
+pillow==13.0.0
+pystray==0.19.5
+requests==2.34.2
+tzdata==2026.6
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Globalization==4!10.0.28000.2957
+winrt-Windows.Graphics.Imaging==4!10.0.28000.2957
+winrt-Windows.Media.Ocr==4!10.0.28000.2957
+winrt-Windows.Storage.Streams==4!10.0.28000.2957
 # only needed to build the .exe:
-pyinstaller
+pyinstaller==6.22.3

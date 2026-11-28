@@ -5,6 +5,6 @@ cd /d "%~dp0"
 .venv\Scripts\python.exe -m PyInstaller --noconfirm --onefile --windowed --name LoreLens --icon icon.ico ^
   --collect-all winrt --collect-data tzdata --hidden-import pystray._win32 main.py
 if errorlevel 1 exit /b 1
-if not exist dist\config.json copy config.json dist\config.json >nul
+if exist config.json if not exist dist\config.json copy config.json dist\config.json >nul
 echo.
 echo Built dist\LoreLens.exe
