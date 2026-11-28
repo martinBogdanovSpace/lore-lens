@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lore Lens – Free Screen Translator &amp; Dictionary for PC Games (Windows)</title>
+<meta name="description" content="Lore Lens is a free, lightweight screen translator and dictionary for Windows. Drag over text in any game or app, click a word, and get its meaning and translation in 30 languages. No account, no API key.">
+<meta name="keywords" content="screen translator, game translator, translate game text, OCR translator, popup dictionary, Windows translator, translate text on screen, English learning">
+<link rel="canonical" href="https://martinbogdanovspace.github.io/lore-lens/">
+<meta name="theme-color" content="#141318">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lore Lens">
+<meta property="og:title" content="Lore Lens – Free Screen Translator & Dictionary for PC Games">
+<meta property="og:description" content="Drag over any text on screen, click a word, get its meaning and translation. Free, lightweight, no API key.">
+<meta property="og:url" content="https://martinbogdanovspace.github.io/lore-lens/">
+<meta property="og:image" content="https://martinbogdanovspace.github.io/lore-lens/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Lore Lens: the word 'heretic' explained and translated in a popup">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lore Lens – Free Screen Translator & Dictionary for PC Games">
+<meta name="twitter:description" content="Drag over any text on screen, click a word, get its meaning and translation.">
+<meta name="twitter:image" content="https://martinbogdanovspace.github.io/lore-lens/social-preview.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Lore Lens",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "description": "Free, lightweight screen translator and dictionary for Windows. Drag over text in any game or app, click a word, and get its meaning and translation.",
+  "url": "https://martinbogdanovspace.github.io/lore-lens/",
+  "downloadUrl": "https://github.com/martinBogdanovSpace/lore-lens/releases/latest",
+  "image": "https://martinbogdanovspace.github.io/lore-lens/social-preview.png",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "How do I translate text in a PC game?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Run Lore Lens, press Ctrl+Alt+E in the game, drag a box over the dialogue and click any word. A popup shows the word's meaning, its translation and the whole sentence translated."}},
+    {"@type": "Question", "name": "Is Lore Lens free? Do I need an API key?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes, it is free and open source (MIT license). It needs no account and no API key: it uses free dictionaries and translation services."}},
+    {"@type": "Question", "name": "Does it work in fullscreen games?",
+     "acceptedAnswer": {"@type": "Answer", "text": "It works in borderless windowed mode, which most games offer. Exclusive fullscreen can hide the selection overlay."}},
+    {"@type": "Question", "name": "Does it send screenshots of my screen anywhere?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. Text recognition runs on your PC with the OCR engine built into Windows. Only the word you click and its sentence are sent to the dictionary and translation services."}},
+    {"@type": "Question", "name": "Why does Windows say 'Windows protected your PC'?",
+     "acceptedAnswer": {"@type": "Answer", "text": "The app is not signed with a paid certificate, so SmartScreen shows a warning the first time. Click More info, then Run anyway. The code is public on GitHub and every release has a SHA256 checksum."}},
+    {"@type": "Question", "name": "Which languages does it support?",
+     "acceptedAnswer": {"@type": "Answer", "text": "It reads English text on screen and explains it in 30 languages, including Spanish, German, French, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean and Bulgarian. Choose English for plain English definitions."}},
+    {"@type": "Question", "name": "Does it only work in games?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. It reads anything on screen: browsers, PDFs, video subtitles, apps and images, including text you can't select or copy."}}
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --bg: #141318; --bg2: #1b1a20; --panel: #26252b; --popup: #1d1c21;
+    --fg: #ebe7df; --muted: #9a958b; --gold: #e3b453; --gold-dim: #4a3f22; --line: #2e2c33;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero {
+    background: radial-gradient(900px 500px at 10% -10%, rgba(227,180,83,.16), transparent 70%), var(--bg);
+    padding: 28px 0 72px; border-bottom: 1px solid var(--line);
+  }
+  nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 56px; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); text-decoration: none; }
+  nav .brand img { width: 32px; height: 32px; border-radius: 7px; }
+  nav .links a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav .links a:hover { color: var(--fg); }
+
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -.5px; }
+  h1 .accent { color: var(--gold); }
+  .lead { font-size: 19px; color: #cfcac0; margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px;
+    font-weight: 600; text-decoration: none; font-size: 16px;
+  }
+  .btn.primary { background: var(--gold); color: #1a1710; }
+  .btn.primary:hover { background: #edc46a; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+  .btn.ghost:hover { border-color: var(--muted); }
+  .small { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chip { border: 1px solid rgba(227,180,83,.5); color: var(--gold); border-radius: 99px; padding: 3px 13px; font-size: 14px; }
+
+  /* the popup, drawn like the real app */
+  .popup {
+    background: var(--popup); border: 1px solid var(--gold); border-radius: 10px; padding: 12px 16px 14px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); max-width: 440px; justify-self: end; width: 100%;
+  }
+  .popup .bar { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  .popup .sentence { background: var(--panel); border-radius: 6px; padding: 8px 10px; margin: 8px 0 4px;
+                     font-family: Georgia, "Times New Roman", serif; font-size: 17px; }
+  .popup .sentence mark { background: var(--gold-dim); color: var(--gold); padding: 0 3px; }
+  .popup .hint { color: var(--muted); font-size: 12px; }
+  .popup .head { margin-top: 10px; font-size: 22px; }
+  .popup .head b { color: var(--gold); }
+  .popup .head span { color: var(--muted); font-size: 15px; }
+  .popup .label { color: var(--muted); font-weight: 700; font-size: 12px; letter-spacing: .5px; margin-top: 10px; }
+  .popup .orig { color: var(--muted); font-style: italic; font-size: 14px; }
+  .popup .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .popup .foot i { font-style: normal; background: var(--panel); color: var(--fg); padding: 2px 10px; margin-left: 6px; }
+
+  section { padding: 72px 0; border-bottom: 1px solid var(--line); }
+  section:nth-of-type(even) { background: var(--bg2); }
+  h2 { font-size: 30px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 36px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+  .step { background: var(--panel); border-radius: 12px; padding: 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step); display: grid; place-items: center;
+    width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #1a1710; font-weight: 700; margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: #cfcac0; font-size: 15px; }
+  kbd { background: #34323a; border: 1px solid #45424b; border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font: 14px Consolas, monospace; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 32px; }
+  .feature h3 { margin: 0 0 4px; font-size: 17px; color: var(--gold); }
+  .feature p { margin: 0; color: #cfcac0; font-size: 15px; }
+
+  .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: "+"; color: var(--gold); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq p { margin: 10px 0 0; color: #cfcac0; }
+
+  .final { text-align: center; }
+  .final .cta { justify-content: center; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+  @media (max-width: 820px) {
+    .hero-grid, .steps, .features { grid-template-columns: 1fr; }
+    .popup { justify-self: stretch; }
+    nav .links a:not(.gh) { display: none; }
+    nav { margin-bottom: 36px; }
+    section { padding: 52px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./"><img src="favicon.png" alt="" width="32" height="32">Lore Lens</a>
+      <div class="links">
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a class="gh" href="https://github.com/martinBogdanovSpace/lore-lens">GitHub</a>
+      </div>
+    </nav>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Understand every word in your games. <span class="accent">Instantly.</span></h1>
+        <p class="lead">Lore Lens is a free, lightweight <strong>screen translator and dictionary</strong> for Windows.
+          Drag over any text on screen, click a word, and get its meaning and translation, even in games
+          where you can't select or copy text.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/martinBogdanovSpace/lore-lens/releases/latest/download/LoreLens.exe">⬇ Download for Windows</a>
+          <a class="btn ghost" href="https://github.com/martinBogdanovSpace/lore-lens">View on GitHub</a>
+        </div>
+        <p class="small">Windows 10 / 11 · one small .exe, nothing to install · open source (MIT)</p>
+        <div class="chips"><span class="chip">Free</span><span class="chip">No API key</span><span class="chip">No account</span><span class="chip">30 languages</span></div>
+      </div>
+
+      <div class="popup" role="img" aria-label="Example: the word heretic explained and translated into Bulgarian">
+        <div class="bar"><span>Lore Lens</span><span>✕</span></div>
+        <div class="sentence">The <mark>heretic</mark> shall be purged by the Inquisition.</div>
+        <div class="hint">Click a word · Shift+click to select a phrase · Esc to close</div>
+        <div class="head"><b>heretic</b> — еретик <span>(noun)</span></div>
+        <div class="label">MEANING</div>
+        <div>Човек, който поддържа вярвания, противоречащи на официалната доктрина.</div>
+        <div class="orig">A person holding beliefs contrary to the orthodox doctrine.</div>
+        <div class="label">SYNONYMS</div>
+        <div>apostate, dissenter, renegade</div>
+        <div class="label">SENTENCE</div>
+        <div>Еретикът ще бъде прочистен от Инквизицията.</div>
+        <div class="foot"><span>Source: Free Dictionary API</span><span><i>Search online</i><i>Copy</i></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">Three steps, about two seconds.</p>
+      <div class="steps">
+        <div class="step"><h3>Press the hotkey</h3><p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> in any game or app. The screen freezes so you can select calmly.</p></div>
+        <div class="step"><h3>Drag over the text</h3><p>Draw a box around the dialogue or description. Windows' built-in OCR reads it on your PC.</p></div>
+        <div class="step"><h3>Click a word</h3><p>See the meaning, the translation, an example and synonyms, plus the whole sentence translated.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Made for lore-heavy games</h2>
+      <p class="sub">RPGs, strategy and story games are full of rare words. Look them up without leaving the game.</p>
+      <div class="features">
+        <div class="feature"><h3>Works where copy doesn't</h3><p>Reads the screen itself: games, videos, images, PDFs and apps that won't let you select text.</p></div>
+        <div class="feature"><h3>Meaning, not just translation</h3><p>Real dictionary definitions with examples and synonyms, translated, with the original underneath.</p></div>
+        <div class="feature"><h3>Lightweight</h3><p>One small .exe that sits in the tray. Nothing to install, no background services.</p></div>
+        <div class="feature"><h3>Private</h3><p>Screenshots never leave your PC. Only the word you click and its sentence are looked up.</p></div>
+        <div class="feature"><h3>Names and game terms</h3><p>Words a dictionary doesn't know still get translated, and <em>Search online</em> is one click away.</p></div>
+        <div class="feature"><h3>30 languages</h3><p>Spanish, German, French, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean, Bulgarian and more.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <p class="sub">Common questions about translating text on screen.</p>
+      <details open><summary>How do I translate text in a PC game?</summary>
+        <p>Run Lore Lens, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> in the game, drag a box over the dialogue and click any word. A popup shows the word's meaning, its translation and the whole sentence translated.</p></details>
+      <details><summary>Is Lore Lens free? Do I need an API key?</summary>
+        <p>Yes, it is free and open source (MIT license). It needs no account and no API key: it uses free dictionaries and translation services.</p></details>
+      <details><summary>Does it work in fullscreen games?</summary>
+        <p>It works in borderless windowed mode, which most games offer. Exclusive fullscreen can hide the selection overlay.</p></details>
+      <details><summary>Does it send screenshots of my screen anywhere?</summary>
+        <p>No. Text recognition runs on your PC with the OCR engine built into Windows. Only the word you click and its sentence are sent to the dictionary and translation services.</p></details>
+      <details><summary>Why does Windows say "Windows protected your PC"?</summary>
+        <p>The app is not signed with a paid certificate, so SmartScreen shows a warning the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>. The code is public on GitHub and every release has a SHA256 checksum.</p></details>
+      <details><summary>Which languages does it support?</summary>
+        <p>It reads English text on screen and explains it in 30 languages, including Spanish, German, French, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean and Bulgarian. Choose English for plain English definitions.</p></details>
+      <details><summary>Does it only work in games?</summary>
+        <p>No. It reads anything on screen: browsers, PDFs, video subtitles, apps and images, including text you can't select or copy.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Stop alt-tabbing to a dictionary</h2>
+      <p class="sub">Free for Windows 10 and 11.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/martinBogdanovSpace/lore-lens/releases/latest/download/LoreLens.exe">⬇ Download Lore Lens</a>
+        <a class="btn ghost" href="https://github.com/martinBogdanovSpace/lore-lens/releases">All versions</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Lore Lens · MIT license · not affiliated with any game publisher</span>
+    <a href="https://github.com/martinBogdanovSpace/lore-lens">Source code on GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

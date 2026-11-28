@@ -1,7 +1,9 @@
-# Lore Lens
+# Lore Lens: Screen Translator & Dictionary for PC Games
 
-**A lightweight on-screen translator and dictionary for Windows.** Made for lore-heavy games, works on any
-English text on screen.
+![Lore Lens: drag over text on screen, click a word, get its meaning and translation](docs/social-preview.png)
+
+**A free, lightweight on-screen translator and dictionary for Windows.** Made for lore-heavy games, works on any
+English text on screen. Website: **[martinbogdanovspace.github.io/lore-lens](https://martinbogdanovspace.github.io/lore-lens/)**
 
 Press a hotkey, drag a box over the text (dialogue, item descriptions, a web page), click a word, and get its
 meaning and translation in your language, plus the whole sentence translated.
@@ -71,6 +73,28 @@ Lore Lens reads English text on screen and its interface is in English. It uses 
 recognition, which comes with English; if it's missing, add English in Windows Settings › Time & language ›
 Language & region.
 
+## FAQ
+**How do I translate text in a PC game?**
+Run Lore Lens, press **Ctrl+Alt+E** in the game, drag a box over the dialogue and click any word. A popup shows
+the word's meaning, its translation and the whole sentence translated.
+
+**Is it free? Do I need an API key?**
+Yes, it's free and open source. No account and no API key: it uses free dictionaries and translation services.
+
+**Does it work in fullscreen games?**
+In borderless windowed mode, which most games offer. Exclusive fullscreen can hide the selection overlay.
+
+**Does it send screenshots anywhere?**
+No. Text recognition runs on your PC. Only the word you click and its sentence are looked up online.
+
+**Why does Windows say "Windows protected your PC"?**
+The app isn't signed with a paid certificate. Click **More info → Run anyway**. The code is public and every
+release has a SHA256 checksum.
+
+**Does it only work in games?**
+No. It reads anything on screen: browsers, PDFs, video subtitles, apps and images, including text you can't
+select or copy.
+
 ## Files
 | File | Job |
 |---|---|
@@ -89,6 +113,7 @@ Language & region.
 | `tray.py` / `autostart.py` | Tray icon and menu, "Start with Windows" |
 | `test_pipeline.py` | Console test without UI |
 | `build.bat` | Builds `dist\LoreLens.exe` |
+| `docs/` | The website (GitHub Pages) and the social preview image |
 
 The packaged app keeps `config.json`, `cache.json` and `app.log` next to the .exe.
 If something goes wrong, check `app.log`.
