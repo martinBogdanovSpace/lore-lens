@@ -1,6 +1,8 @@
 """Text recognition with the OCR engine built into Windows (offline, free)."""
 import asyncio
+import re
 from dataclasses import dataclass
+from statistics import median
 
 from PIL import Image
 from winrt.windows.globalization import Language
@@ -9,6 +11,11 @@ from winrt.windows.media.ocr import OcrEngine
 from winrt.windows.storage.streams import DataWriter
 
 from capture import prepare_for_ocr
+
+SMALL_TEXT_PX = 14  # median word height below this (720p-size text) gets a second, sharper pass
+SMALL_TEXT_UPSCALE = 3
+# An apostrophe in small text is often read as a dot or bullet: Inquisition•s -> Inquisition's
+_BAD_APOSTROPHE = re.compile(r"(?<=[A-Za-z])[•·∙‧´’‘]+(?=[A-Za-z])")
 
 
 @dataclass
@@ -55,12 +62,19 @@ async def _recognize_async(img: Image.Image, upscale: float) -> OcrResult:
     words: list[OcrWord] = []
     lines: list[str] = []
     for i, line in enumerate(result.lines):
-        lines.append(line.text)
+        lines.append(_BAD_APOSTROPHE.sub("'", line.text))
         for w in line.words:
             r = w.bounding_rect
-            words.append(OcrWord(w.text, r.x / scale, r.y / scale, r.width / scale, r.height / scale, i))
+            words.append(OcrWord(_BAD_APOSTROPHE.sub("'", w.text),
+                                 r.x / scale, r.y / scale, r.width / scale, r.height / scale, i))
     return OcrResult("\n".join(lines), words)
 
 
 def recognize(img: Image.Image, upscale: float = 2) -> OcrResult:
-    return asyncio.run(_recognize_async(img, upscale))
+    result = asyncio.run(_recognize_async(img, upscale))
+    # Small text (low resolutions) reads better enlarged more; only costs a second pass when needed.
+    if result.words and upscale < SMALL_TEXT_UPSCALE and median(w.height for w in result.words) < SMALL_TEXT_PX:
+        sharper = asyncio.run(_recognize_async(img, SMALL_TEXT_UPSCALE))
+        if sharper.words:
+            result = sharper
+    return result

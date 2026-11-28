@@ -102,7 +102,12 @@ class ResultPopup:
 
         self.win.bind("<Escape>", lambda e: self.close())
         self.win.bind("<FocusOut>", self._focus_out)
+        # Mouse wheel scrolls the explanation from anywhere in the popup (the sentence box scrolls itself).
+        self.words.bind("<MouseWheel>", lambda e: self._wheel(self.words, e))
+        self.body.bind("<MouseWheel>", lambda e: self._wheel(self.body, e))
+        self.win.bind("<MouseWheel>", lambda e: self._wheel(self.body, e))
 
+        self._fit_width()
         self._place()
         self._fit_words()  # needs the real width, so after the first layout
         self._place()
@@ -128,15 +133,40 @@ class ResultPopup:
         line = tkfont.Font(font=text.cget("font")).metrics("linespace")
         text.configure(height=max(1, min(max_lines, math.ceil(pixels / line) + 1)))
 
+    def _fit_width(self) -> None:
+        """Narrower text on screens where 58 characters wouldn't fit (small screen + big font or scaling)."""
+        left, _, right, _ = work_area_at(*self.screen_box[:2])
+        char = max(tkfont.Font(font=(self.font[0], self.font[1] + 1)).measure("0"), 1)
+        chars = max(20, min(WIDTH_CHARS, (right - left - 80) // char))
+        self.words.configure(width=chars)
+        self.body.configure(width=chars)
+
     def _fit_words(self) -> None:
-        self._fit_height(self.words, 6)
+        """Up to 6 lines; fewer on short screens so the explanation keeps room (the rest scrolls)."""
+        _, top, _, bottom = work_area_at(*self.screen_box[:2])
+        line = tkfont.Font(font=self.words.cget("font")).metrics("linespace")
+        self._fit_height(self.words, max(2, min(6, (bottom - top) // line // 5)))
 
     def _fit_body(self) -> None:
+        """As tall as the explanation, but never taller than the screen; the rest scrolls."""
         if not self.body.winfo_ismapped():
             self.body.pack(fill="both", expand=True, after=self.hint)
         self.body.configure(height=1)
-        self._fit_height(self.body, 20)
+        self.win.update_idletasks()
+        _, top, _, bottom = work_area_at(*self.screen_box[:2])
+        rest = self.win.winfo_reqheight() - self.body.winfo_reqheight()  # header, sentence, footer
+        line = tkfont.Font(font=self.body.cget("font")).metrics("linespace")
+        room = (bottom - top - rest - 16) // line
+        self._fit_height(self.body, max(3, min(20, room)))
         self._place(keep_position=True)
+
+    def _wheel(self, text: tk.Text, e) -> str:
+        text.yview_scroll(-1 if e.delta > 0 else 1, "units")
+        return "break"
+
+    def _body_clipped(self) -> bool:
+        self.win.update_idletasks()
+        return self.body.yview()[1] < 0.999
 
     def _place(self, keep_position: bool = False) -> None:
         """Below the selection (or above if there's no room), kept inside the monitor."""
@@ -250,6 +280,8 @@ class ResultPopup:
         status = [t("source", name=result.source)] if result.source else []
         if result.from_cache:
             status.append(t("from_cache"))
+        if self._body_clipped():
+            status.append(t("scroll_more"))
         self.status.configure(text="  ·  ".join(status))
         self._place(keep_position=True)
 

@@ -18,7 +18,7 @@ STRINGS: dict[str, str] = {
     "sentence": "Sentence",
     "not_found": "Not in the dictionary. It may be a name or a game term; try Search online.",
     "copy": "Copy", "copied": "Copied ✓", "search_online": "Search online",
-    "source": "Source: {name}", "from_cache": "saved answer",
+    "source": "Source: {name}", "from_cache": "saved answer", "scroll_more": "scroll for more ↓",
     "offline": "Can't reach the dictionary. Check your internet connection.",
     "lookup_failed": "Could not look this up: {error}",
     # settings window
