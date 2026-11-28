@@ -1,7 +1,17 @@
 # Lore Lens
 
-Press a hotkey, drag a box over any text on screen (including games), click a word, and get its
-meaning and translation in your language. No account, no API key.
+**A lightweight on-screen translator and dictionary for Windows.** Made for lore-heavy games, works on any
+English text on screen.
+
+Press a hotkey, drag a box over the text (dialogue, item descriptions, a web page), click a word, and get its
+meaning and translation in your language, plus the whole sentence translated.
+
+- **Lightweight:** one small `.exe`, nothing to install, sits quietly in the tray
+- **Works in games:** reads the screen itself, so it works where you can't select or copy text
+- **Free:** no account, no API key, no ads
+- **30 languages** to translate into
+
+[**⬇ Download the latest version**](../../releases/latest)
 
 ## Download
 1. Open [**Releases**](../../releases/latest) and download `LoreLens.exe`. Windows 10 or 11, nothing to install.
@@ -95,3 +105,6 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 The **Actions** tab → *Build and release* → **Run workflow** builds a test exe without publishing it.
+
+## License
+[MIT](LICENSE): free to use, change and share; keep the copyright notice.
